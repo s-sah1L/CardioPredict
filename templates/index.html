@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>See how your health numbers compare with patterns in 70,000 patient records.</h1>
+    <p class="lead">Enter eleven health and lifestyle details. A Random Forest model trained on a public dataset classifies them and shows the result on a dashboard.</p>
+    <a class="btn" href="{{ url_for('assessment') }}">Start assessment</a>
+  </div>
+  <svg class="ecg" viewBox="0 0 600 160" aria-hidden="true">
+    <path d="M0 80h110l12-8 12 8h40l14-60 18 120 18-84 14 32h362" pathLength="1"/>
+  </svg>
+</section>
+
+<section id="about" class="section narrow">
+  <h2>About CardioPredict</h2>
+  <p>CardioPredict is a machine-learning project. It uses the Cardiovascular Disease Dataset from Kaggle, which records age, gender, body measurements, blood pressure, cholesterol, glucose and lifestyle habits for about 70,000 people, along with whether cardiovascular disease was recorded.</p>
+  <p>The model learns which combinations of those details are common among records labelled with disease. For your inputs it returns <strong>class 0</strong> (disease not indicated in the dataset) or <strong>class 1</strong> (disease indicated in the dataset).</p>
+</section>
+
+<section id="how" class="section">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>You enter your details</h3><p>Age, height, weight, blood pressure, cholesterol, glucose, smoking, alcohol and activity.</p></li>
+    <li><h3>The server checks them</h3><p>Flask validates every value and puts it in the same order the model was trained on.</p></li>
+    <li><h3>The model classifies</h3><p>A saved Random Forest of 200 decision trees votes on class 0 or class 1.</p></li>
+    <li><h3>You see the dashboard</h3><p>Your result and BMI, next to charts about the model and the dataset.</p></li>
+  </ol>
+  <div class="center"><a class="btn" href="{{ url_for('assessment') }}">Start assessment</a></div>
+</section>
+
+{% endblock %}

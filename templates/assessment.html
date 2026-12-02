@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Assessment · CardioPredict{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <h1 class="h1-sm">Patient assessment</h1>
+  <p class="lead">All fields are required. Nothing you enter is stored.</p>
+
+  {% if not model_ready %}<div class="alert">The model file is missing. Run the notebook in <code>notebooks/</code> to create it, then restart the app.</div>{% endif %}
+  {% if errors and errors._form %}<div class="alert">{{ errors._form }}</div>{% endif %}
+  {% if errors and not errors._form %}<div class="alert">Please fix the highlighted fields.</div>{% endif %}
+
+  <form method="post" action="{{ url_for('predict') }}" class="card form" novalidate>
+    <fieldset>
+      <legend>About you</legend>
+      <div class="grid">
+        {% macro num(key, step='1') %}
+        {% set f = fields[key] %}
+        <label class="field {{ 'bad' if errors.get(key) }}">
+          <span>{{ f[0] }} <em>({{ f[1] }})</em></span>
+          <input type="number" name="{{ key }}" min="{{ f[2] }}" max="{{ f[3] }}" step="{{ step }}" required value="{{ values.get(key, '') }}">
+          <small>{{ errors.get(key) or ('Between ' ~ f[2] ~ ' and ' ~ f[3]) }}</small>
+        </label>
+        {% endmacro %}
+        {% macro sel(key, label) %}
+        <label class="field {{ 'bad' if errors.get(key) }}">
+          <span>{{ label }}</span>
+          <select name="{{ key }}" required>
+            <option value="" disabled {{ 'selected' if not values.get(key) }}>Choose…</option>
+            {% for v, t in choices[key].items() %}<option value="{{ v }}" {{ 'selected' if values.get(key) == v }}>{{ t }}</option>{% endfor %}
+          </select>
+          <small>{{ errors.get(key, '') }}</small>
+        </label>
+        {% endmacro %}
+        {{ num('age_years') }}
+        {{ sel('gender', 'Gender') }}
+        {{ num('height', '0.1') }}
+        {{ num('weight', '0.1') }}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Measurements</legend>
+      <div class="grid">
+        {{ num('ap_hi') }}
+        {{ num('ap_lo') }}
+        {{ sel('cholesterol', 'Cholesterol level') }}
+        {{ sel('gluc', 'Glucose level') }}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lifestyle</legend>
+      <div class="grid three">
+        {{ sel('smoke', 'Do you smoke?') }}
+        {{ sel('alco', 'Do you drink alcohol?') }}
+        {{ sel('active', 'Physically active?') }}
+      </div>
+    </fieldset>
+    <button class="btn" type="submit" {{ 'disabled' if not model_ready }}>Analyze health data</button>
+  </form>
+</section>
+{% endblock %}

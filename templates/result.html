@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Results · CardioPredict{% endblock %}
+{% block content %}
+<section class="section dash">
+  <div class="dash-head">
+    <div><h1 class="h1-sm">Your results</h1><p class="lead">Random Forest Classification of the inputs</p></div>
+    <a class="btn btn-ghost" href="{{ url_for('assessment') }}">New assessment</a>
+  </div>
+
+  <div class="card result {{ 'r1' if res.prediction == 1 else 'r0' }}">
+    <div class="badge">Class {{ res.prediction }}</div>
+    <div>
+      <h2>{% if res.prediction == 1 %}Cardiovascular disease indicated in the dataset{% else %}Cardiovascular disease not indicated in the dataset{% endif %}</h2>
+      <p>{% if res.prediction == 1 %}Your inputs resemble records in the dataset that were labelled with cardiovascular disease.{% else %}Your inputs resemble records in the dataset that were not labelled with cardiovascular disease.{% endif %}
+      The model assigned <strong>{{ res.prob_class1 }}%</strong> of its trees' vote to class 1.</p>
+    </div>
+  </div>
+
+  <h2 class="group">Your submitted measurements</h2>
+  <div class="grid-metrics">
+    <div class="card metric"><span>BMI</span><strong>{{ res.bmi }}</strong><small>{{ res.bmi_category }}</small></div>
+    <div class="card metric"><span>Blood pressure</span><strong>{{ res.inputs.ap_hi }}/{{ res.inputs.ap_lo }}</strong><small>mmHg</small></div>
+    <div class="card metric"><span>Age</span><strong>{{ res.inputs.age_years }}</strong><small>years, {{ labels.gender }}</small></div>
+    <div class="card metric"><span>Height / weight</span><strong>{{ res.inputs.height|round(1) }} / {{ res.inputs.weight|round(1) }}</strong><small>cm / kg</small></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Summary of your inputs</h3>
+      <table class="table">
+        <tr><th>Cholesterol</th><td>{{ labels.cholesterol }}</td></tr>
+        <tr><th>Glucose</th><td>{{ labels.gluc }}</td></tr>
+        <tr><th>Smoker</th><td>{{ labels.smoke }}</td></tr>
+        <tr><th>Alcohol</th><td>{{ labels.alco }}</td></tr>
+        <tr><th>Physically active</th><td>{{ labels.active }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>BMI indicator</h3>
+      <div class="bmi-scale" id="bmiScale" data-bmi="{{ res.bmi }}">
+        <div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div><div class="seg s4"></div>
+        <div class="marker" id="bmiMarker"><span>{{ res.bmi }}</span></div>
+      </div>
+      <div class="bmi-labels"><span>Under 18.5</span><span>18.5–24.9</span><span>25–29.9</span><span>30+</span></div>
+      <p class="note">Standard BMI bands for adults.</p>
+    </div>
+    <div class="card wide">
+      <h3>Your blood pressure and BMI vs reference limits</h3>
+      <div class="chart-box"><canvas id="userChart"></canvas></div>
+      <p class="note">Each bar is your value as a percentage of a common upper reference (120 mmHg, 80 mmHg, BMI 24.9). Above 100% means above that reference.</p>
+    </div>
+  </div>
+
+  <h2 class="group">About the model and dataset <span class="tag">not about you</span></h2>
+  <div class="two">
+    <div class="card">
+      <h3>What the model relies on</h3>
+      <div class="chart-box"><canvas id="impChart"></canvas></div>
+      <p class="note">Random Forest feature importance across all training records.</p>
+    </div>
+    <div class="card">
+      <h3>Target classes in the dataset</h3>
+      <div class="chart-box"><canvas id="classChart"></canvas></div>
+      <p class="note">{{ "{:,}".format(n_records) }} cleaned records. Held-out test accuracy: {{ (metrics.accuracy * 100)|round(1) }}%.</p>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>window.DASH = {{ dash|tojson }};</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
